@@ -19,10 +19,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Firebase Auth Simple',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
+      title: 'Firebase Auth App',
       home: const AuthWrapper(),
     );
   }
@@ -133,9 +130,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ? const CircularProgressIndicator()
                 : ElevatedButton(
                     onPressed: _login,
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 50),
-                    ),
                     child: const Text('Login'),
                   ),
           ],
@@ -177,13 +171,13 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
       if (mounted) {
         setState(() {
           _currentUser = FirebaseAuth.instance.currentUser!;
-          _photoStatus = 'Foto profil berhasil disimpan ke akun.';
+          _photoStatus = 'Foto avatar berhasil dipasang.';
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _photoStatus = 'Gagal memperbarui foto: $e';
+          _photoStatus = 'Gagal memasang foto: $e';
         });
       }
     } finally {
@@ -211,75 +205,37 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: _logout,
-            tooltip: 'Logout',
-          )
+          ),
         ],
       ),
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              hasPhoto
-                  ? CircleAvatar(
-                      radius: 50,
-                      backgroundImage: NetworkImage(_currentUser.photoURL!),
-                      onBackgroundImageError: (_, __) {},
-                    )
-                  : const Icon(
-                      Icons.account_circle,
-                      size: 100,
-                      color: Colors.blue,
-                    ),
-              const SizedBox(height: 24),
-              const Text(
-                'Login Berhasil!',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                elevation: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'UID: ${_currentUser.uid}',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 8),
-                      Text('Email: ${_currentUser.email ?? "Tidak ada email"}'),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Email Terverifikasi: ${_currentUser.emailVerified ? "Ya" : "Tidak"}',
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Terakhir Login: ${_currentUser.metadata.lastSignInTime.toString()}',
-                      ),
-                    ],
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            hasPhoto
+                ? CircleAvatar(
+                    radius: 50,
+                    backgroundImage: NetworkImage(_currentUser.photoURL!),
+                    onBackgroundImageError: (_, __) {},
+                  )
+                : const Icon(Icons.account_circle, size: 100),
+            const SizedBox(height: 16),
+            Text('UID: ${_currentUser.uid}'),
+            Text('Email: ${_currentUser.email ?? "-"}'),
+            Text('Terverifikasi: ${_currentUser.emailVerified ? "Ya" : "Tidak"}'),
+            Text('Terakhir Login: ${_currentUser.metadata.lastSignInTime}'),
+            const SizedBox(height: 16),
+            _isUpdatingPhoto
+                ? const CircularProgressIndicator()
+                : ElevatedButton(
+                    onPressed: _updateFoto,
+                    child: const Text('Pasang Foto Profil'),
                   ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              _isUpdatingPhoto
-                  ? const CircularProgressIndicator()
-                  : ElevatedButton(
-                      onPressed: _updateFoto,
-                      child: const Text('Pasang Foto Profil'),
-                    ),
-              if (_photoStatus != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _photoStatus!,
-                  textAlign: TextAlign.center,
-                ),
-              ],
+            if (_photoStatus != null) ...[
+              const SizedBox(height: 8),
+              Text(_photoStatus!),
             ],
-          ),
+          ],
         ),
       ),
     );
