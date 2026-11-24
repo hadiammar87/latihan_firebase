@@ -292,10 +292,37 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
     await FirebaseAuth.instance.signOut();
   }
 
+  Widget _buildInfoRow(String label, String value, {bool boldValue = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 130,
+            child: Text(
+              label,
+              style: const TextStyle(color: Colors.black54),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontWeight: boldValue ? FontWeight.bold : FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasPhoto =
         _currentUser.photoURL != null && _currentUser.photoURL!.isNotEmpty;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -304,37 +331,118 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: _logout,
+            tooltip: 'Logout',
           ),
         ],
       ),
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            hasPhoto
-                ? CircleAvatar(
-                    radius: 50,
-                    backgroundImage: NetworkImage(_currentUser.photoURL!),
-                    onBackgroundImageError: (_, __) {},
-                  )
-                : const Icon(Icons.account_circle, size: 100),
-            const SizedBox(height: 16),
-            Text('UID: ${_currentUser.uid}'),
-            Text('Email: ${_currentUser.email ?? "-"}'),
-            Text('Terverifikasi: ${_currentUser.emailVerified ? "Ya" : "Tidak"}'),
-            Text('Terakhir Login: ${_currentUser.metadata.lastSignInTime}'),
-            const SizedBox(height: 16),
-            _isUpdatingPhoto
-                ? const CircularProgressIndicator()
-                : ElevatedButton(
-                    onPressed: _updateFoto,
-                    child: const Text('Pasang Foto Profil'),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: colorScheme.primary,
+                      width: 2.5,
+                    ),
                   ),
-            if (_photoStatus != null) ...[
-              const SizedBox(height: 8),
-              Text(_photoStatus!),
-            ],
-          ],
+                  child: hasPhoto
+                      ? CircleAvatar(
+                          radius: 52,
+                          backgroundImage: NetworkImage(_currentUser.photoURL!),
+                          onBackgroundImageError: (_, __) {},
+                        )
+                      : CircleAvatar(
+                          radius: 52,
+                          backgroundColor: colorScheme.primaryContainer,
+                          child: Icon(
+                            Icons.person,
+                            size: 52,
+                            color: colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Login Berhasil!',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _currentUser.email ?? 'Akun Terautentikasi',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                ),
+                const SizedBox(height: 20),
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(18.0),
+                    child: Column(
+                      children: [
+                        _buildInfoRow('UID', _currentUser.uid, boldValue: true),
+                        const Divider(height: 12),
+                        _buildInfoRow(
+                          'Email',
+                          _currentUser.email ?? 'Tidak ada email',
+                        ),
+                        const Divider(height: 12),
+                        _buildInfoRow(
+                          'Terverifikasi',
+                          _currentUser.emailVerified ? 'Ya' : 'Tidak',
+                        ),
+                        const Divider(height: 12),
+                        _buildInfoRow(
+                          'Terakhir Login',
+                          _currentUser.metadata.lastSignInTime.toString(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 46,
+                  child: _isUpdatingPhoto
+                      ? const Center(child: CircularProgressIndicator())
+                      : OutlinedButton.icon(
+                          onPressed: _updateFoto,
+                          icon: const Icon(Icons.photo_camera_back_outlined),
+                          label: const Text('Pasang Foto Profil'),
+                          style: OutlinedButton.styleFrom(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                ),
+                if (_photoStatus != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    _photoStatus!,
+                    style: TextStyle(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
