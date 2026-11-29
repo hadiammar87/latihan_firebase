@@ -297,12 +297,40 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
     await FirebaseAuth.instance.signOut();
   }
 
+  Widget _buildDetailItem(String label, String value, {bool bold = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 135,
+            child: Text(
+              label,
+              style: const TextStyle(color: Colors.black54),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontWeight: bold ? FontWeight.bold : FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasPhoto =
         _currentUser.photoURL != null && _currentUser.photoURL!.isNotEmpty;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
         title: const Text('Dashboard User'),
         actions: [
@@ -316,63 +344,95 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              hasPhoto
-                  ? CircleAvatar(
-                      radius: 52,
-                      backgroundImage: NetworkImage(_currentUser.photoURL!),
-                      onBackgroundImageError: (_, __) {},
-                    )
-                  : const Icon(Icons.account_circle, size: 100, color: Colors.blue),
-              const SizedBox(height: 16),
-              const Text(
-                'Login Berhasil!',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              _isUpdatingPhoto
-                  ? const CircularProgressIndicator()
-                  : ElevatedButton.icon(
-                      onPressed: _pasangFotoAvatar,
-                      icon: const Icon(Icons.photo_camera),
-                      label: const Text('Pasang Foto Avatar'),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: colorScheme.primary,
+                        width: 2.5,
+                      ),
                     ),
-              if (_photoStatus != null) ...[
-                const SizedBox(height: 8),
-                Text(_photoStatus!, textAlign: TextAlign.center),
-              ],
-              const SizedBox(height: 16),
-              Card(
-                elevation: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'UID: ${_currentUser.uid}',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 8),
-                      Text('Email: ${_currentUser.email ?? "Tidak ada email"}'),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Email Terverifikasi: ${_currentUser.emailVerified ? "Ya" : "Tidak"}',
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Terakhir Login: ${_currentUser.metadata.lastSignInTime.toString()}',
-                      ),
-                    ],
+                    child: hasPhoto
+                        ? CircleAvatar(
+                            radius: 54,
+                            backgroundImage: NetworkImage(_currentUser.photoURL!),
+                            onBackgroundImageError: (_, __) {},
+                          )
+                        : const CircleAvatar(
+                            radius: 54,
+                            child: Icon(Icons.account_circle, size: 64),
+                          ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Login Berhasil!',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _currentUser.email ?? 'Tidak ada email',
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 14),
+                  _isUpdatingPhoto
+                      ? const CircularProgressIndicator()
+                      : OutlinedButton.icon(
+                          onPressed: _pasangFotoAvatar,
+                          icon: const Icon(Icons.photo_camera_outlined),
+                          label: const Text('Pasang Foto Avatar'),
+                        ),
+                  if (_photoStatus != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _photoStatus!,
+                      style: TextStyle(color: colorScheme.primary),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  const SizedBox(height: 18),
+                  Card(
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(18.0),
+                      child: Column(
+                        children: [
+                          _buildDetailItem('UID', _currentUser.uid, bold: true),
+                          const Divider(height: 12),
+                          _buildDetailItem(
+                            'Email',
+                            _currentUser.email ?? 'Tidak ada email',
+                          ),
+                          const Divider(height: 12),
+                          _buildDetailItem(
+                            'Terverifikasi',
+                            _currentUser.emailVerified ? 'Ya' : 'Tidak',
+                          ),
+                          const Divider(height: 12),
+                          _buildDetailItem(
+                            'Terakhir Login',
+                            _currentUser.metadata.lastSignInTime.toString(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const FcmTokenCard(),
+                ],
               ),
-              const SizedBox(height: 16),
-              const FcmTokenCard(),
-            ],
+            ),
           ),
         ),
       ),
